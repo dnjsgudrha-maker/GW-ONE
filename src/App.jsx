@@ -985,7 +985,7 @@ const restoreDraft = () => {
         paymentTotal,
         paymentDifference: chargeAmount - paymentTotal,
         businessName:
-          "지더블유솔루션",
+          "(주)지더블유솔루션",
         representativeName:
           selectedBusiness.representativeName?.trim() || "",
         registrantName,
@@ -1592,7 +1592,7 @@ const restoreDraft = () => {
             onEnableNotifications={enableJobNotifications}
             notificationPermission={notificationPermission}
             installAvailable={Boolean(deferredInstallPrompt)}
-            homepageUrl={import.meta.env.VITE_HOMEPAGE_URL || ""}
+            homepageUrl={import.meta.env.VITE_HOMEPAGE_URL || "https://gwpipe.co.kr"}
           />
         )}
 
@@ -1619,6 +1619,7 @@ const restoreDraft = () => {
             saving={profileSaving}
             profileSaving={profileSaving}
             onBack={() => setView("more")}
+            role={currentRole}
           />
         )}
       </main>
@@ -1656,7 +1657,27 @@ const restoreDraft = () => {
 
       {selectedJob && (
         <JobModal
-          job={selectedJob}
+          job={{
+            ...selectedJob,
+            ...(() => {
+              const hq = resolveDocumentBusiness(
+                documentProfile,
+                "head-office",
+                null,
+                allProfiles,
+                true
+              );
+              return {
+                businessName: hq.businessName || "(주)지더블유솔루션",
+                representativeName: hq.representativeName || "",
+                businessNumber: hq.businessNumber || "",
+                businessContact: hq.contact || "1670-1404",
+                businessEmail: hq.businessEmail || "",
+                businessAddress: hq.businessAddress || "",
+                stampDataUrl: hq.stampDataUrl || selectedJob.stampDataUrl
+              };
+            })()
+          }}
           onClose={() => setSelectedJob(null)}
           onDelete={() => handleDelete(selectedJob)}
           canDelete={

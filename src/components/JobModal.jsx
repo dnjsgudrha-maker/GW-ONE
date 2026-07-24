@@ -76,7 +76,9 @@ export default function JobModal({
         <div className="detail-grid">
           <Detail label="작업일" value={job.workDate} />
           <Detail label="방문시간" value={job.visitTime || "-"} />
-          <Detail label="업체명" value={job.businessName || "-"} />
+          <Detail label="상호명" value={job.businessName || "-"} />
+          <Detail label="사업자등록번호" value={job.businessNumber || "-"} />
+          <Detail label="본사 대표번호" value={job.businessContact || "1670-1404"} />
           <Detail label="등록자" value={job.registrantName || job.createdByName || job.worker || "-"} />
           <Detail label="연락처" value={job.phone || "-"} />
           <Detail label="담당기사" value={job.worker || "-"} />

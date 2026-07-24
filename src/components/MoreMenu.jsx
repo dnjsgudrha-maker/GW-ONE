@@ -52,8 +52,8 @@ export default function MoreMenu({
 
         <button onClick={onOpenProfile}>
           <span>⚙</span>
-          <strong>내 업체정보</strong>
-          <small>상호·대표자·직인</small>
+          <strong>{canManageUsers ? "본사정보 관리" : "내 업체정보"}</strong>
+          <small>{canManageUsers ? "상호·사업자번호·직인" : "상호·대표자·직인"}</small>
         </button>
 
         <button onClick={onOpenHelp}>
@@ -63,7 +63,7 @@ export default function MoreMenu({
         </button>
 
         {homepageUrl && (
-          <button onClick={() => window.location.href = homepageUrl}>
+          <button onClick={() => window.open(homepageUrl, "_blank", "noopener,noreferrer")}>
             <span>🏠</span>
             <strong>GW배관솔루션 홈페이지</strong>
             <small>고객용 홈페이지로 이동</small>
@@ -108,8 +108,8 @@ export default function MoreMenu({
       </div>
 
       <div className="version-box">
-        <strong>GW ONE v6.1</strong>
-        <span>간편 첫 화면 운영 버전</span>
+        <strong>GW ONE v6.4.1</strong>
+        <span>본사정보·문자 URL 통합 버전</span>
       </div>
     </section>
   );
