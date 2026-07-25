@@ -41,8 +41,12 @@ service cloud.firestore {
       return isApprovedUser() && myProfile().role == '대표';
     }
 
+    function isHighestManager() {
+      return isApprovedUser() && myProfile().role == '최고관리자';
+    }
+
     function isManagement() {
-      return isAdmin() || isRepresentative();
+      return isAdmin() || isRepresentative() || isHighestManager();
     }
 
     // ─────────────────────────────────────────────
@@ -88,7 +92,7 @@ service cloud.firestore {
     // ─────────────────────────────────────────────
     match /companySettings/{docId} {
       allow read: if signedIn();
-      allow create, update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin() || isHighestManager();
     }
 
     // ─────────────────────────────────────────────

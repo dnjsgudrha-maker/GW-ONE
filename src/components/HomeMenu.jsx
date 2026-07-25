@@ -1,6 +1,14 @@
 import { useMemo } from "react";
 import { formatWon } from "../utils/formatters";
 
+function jobNetAmount(job) {
+  if (Number.isFinite(Number(job.netAmount))) return Number(job.netAmount || 0);
+  const gross = Number(job.chargeAmount || 0);
+  const material = Number(job.materialCost || 0);
+  const commission = Number(job.commissionAmount || 0);
+  return Math.max(gross - material - commission, 0);
+}
+
 export default function HomeMenu({
   role,
   onCreateJob,
@@ -24,7 +32,9 @@ export default function HomeMenu({
       todayCount: todayJobs.length,
       monthCount: monthJobs.length,
       todayAmount: todayJobs.reduce((sum, job) => sum + Number(job.chargeAmount || 0), 0),
-      monthAmount: monthJobs.reduce((sum, job) => sum + Number(job.chargeAmount || 0), 0)
+      todayNet: todayJobs.reduce((sum, job) => sum + jobNetAmount(job), 0),
+      monthAmount: monthJobs.reduce((sum, job) => sum + Number(job.chargeAmount || 0), 0),
+      monthNet: monthJobs.reduce((sum, job) => sum + jobNetAmount(job), 0)
     };
   }, [jobs]);
 
@@ -37,9 +47,9 @@ export default function HomeMenu({
 
       <div className="home-sales-grid">
         <div><span>오늘 작업</span><strong>{sales.todayCount}건</strong></div>
-        <div><span>오늘 매출</span><strong>{formatWon(sales.todayAmount)}</strong></div>
+        <div><span>오늘 총매출</span><strong>{formatWon(sales.todayAmount)}</strong><small>실매출 {formatWon(sales.todayNet)}</small></div>
         <div><span>이번 달 작업</span><strong>{sales.monthCount}건</strong></div>
-        <div><span>이번 달 매출</span><strong>{formatWon(sales.monthAmount)}</strong></div>
+        <div><span>이번 달 총매출</span><strong>{formatWon(sales.monthAmount)}</strong><small>실매출 {formatWon(sales.monthNet)}</small></div>
       </div>
 
       <div className="home-menu-grid">

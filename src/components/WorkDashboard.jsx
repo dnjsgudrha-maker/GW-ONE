@@ -1,6 +1,14 @@
 import { useMemo, useState } from "react";
 import { formatWon } from "../utils/formatters";
 
+function jobNetAmount(job) {
+  if (Number.isFinite(Number(job.netAmount))) return Number(job.netAmount || 0);
+  const gross = Number(job.chargeAmount || 0);
+  const material = Number(job.materialCost || 0);
+  const commission = Number(job.commissionAmount || 0);
+  return Math.max(gross - material - commission, 0);
+}
+
 function StatCard({ label, value, sub }) {
   return (
     <div className="dashboard-stat-card">
@@ -44,6 +52,7 @@ export default function WorkDashboard({
   jobs,
   profiles,
   currentRole,
+  currentUserUid,
   onOpenJob,
   onCreateJob
 }) {
@@ -67,6 +76,34 @@ export default function WorkDashboard({
       (sum, job) => sum + Number(job.chargeAmount || 0),
       0
     );
+
+    const todayNetAmount = todayJobs.reduce(
+      (sum, job) => sum + jobNetAmount(job),
+      0
+    );
+
+    const monthNetAmount = monthJobs.reduce(
+      (sum, job) => sum + jobNetAmount(job),
+      0
+    );
+
+    const monthlyWorkers = new Map();
+    for (const job of monthJobs) {
+      const key = jobWorkerKey(job);
+      const current = monthlyWorkers.get(key) || {
+        key,
+        name: job.worker || job.ownerEmail || "미지정",
+        count: 0,
+        gross: 0,
+        commission: 0,
+        net: 0
+      };
+      current.count += 1;
+      current.gross += Number(job.chargeAmount || 0);
+      current.commission += Number(job.commissionAmount || 0);
+      current.net += jobNetAmount(job);
+      monthlyWorkers.set(key, current);
+    }
 
     const workers = new Map();
 
@@ -127,6 +164,9 @@ export default function WorkDashboard({
       monthJobs,
       todayAmount,
       monthAmount,
+      todayNetAmount,
+      monthNetAmount,
+      monthlyWorkers: [...monthlyWorkers.values()].sort((a, b) => b.net - a.net),
       workers: [...workers.values()].sort((a, b) => b.count - a.count),
       selectedTodayJobs,
       latest,
@@ -171,15 +211,52 @@ export default function WorkDashboard({
       <div className="dashboard-stat-grid">
         <StatCard label="오늘 작업" value={`${data.todayJobs.length}건`} />
         <StatCard
-          label="오늘 매출"
+          label="오늘 총매출"
           value={formatWon(data.todayAmount)}
+          sub={`실매출 ${formatWon(data.todayNetAmount)}`}
         />
         <StatCard label="이번 달 작업" value={`${data.monthJobs.length}건`} />
         <StatCard
-          label="이번 달 매출"
+          label="이번 달 총매출"
           value={formatWon(data.monthAmount)}
+          sub={`실매출 ${formatWon(data.monthNetAmount)}`}
         />
       </div>
+
+      {currentRole !== "기사" && (
+        <section className="panel dashboard-worker-panel">
+          <div className="panel-title">
+            <div>
+              <h2>이번 달 사용자별 실매출</h2>
+              <p>총매출에서 자재비와 수수료를 뺀 금액입니다.</p>
+            </div>
+          </div>
+          <div className="worker-status-list">
+            {data.monthlyWorkers.length === 0 ? (
+              <div className="empty">이번 달 저장된 작업이 없습니다.</div>
+            ) : (
+              data.monthlyWorkers.map((worker) => {
+                const profile = profileMap.get(worker.key);
+                const displayName = worker.key === currentUserUid
+                  ? `내꺼 (${profile?.representativeName || profile?.businessName || worker.name})`
+                  : (profile?.representativeName || profile?.businessName || worker.name);
+                return (
+                  <div className="worker-status-card" key={`monthly-${worker.key}`}>
+                    <div>
+                      <strong>{displayName}</strong>
+                      <span>{worker.count}건 · 총매출 {formatWon(worker.gross)}</span>
+                    </div>
+                    <div>
+                      <strong>{formatWon(worker.net)}</strong>
+                      <span>수수료 {formatWon(worker.commission)}</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
+      )}
 
       {currentRole !== "기사" && (
         <section className="panel dashboard-worker-panel">

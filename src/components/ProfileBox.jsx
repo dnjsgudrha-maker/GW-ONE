@@ -21,7 +21,8 @@ export default function ProfileBox({
   setStampFile,
   onSave,
   saving,
-  forceOpen = false
+  forceOpen = false,
+  readOnly = false
 }) {
   const [showBusinessAdd, setShowBusinessAdd] = useState(false);
   const [businessDraft, setBusinessDraft] = useState(
@@ -105,6 +106,7 @@ export default function ProfileBox({
               setProfile({ ...profile, businessName: event.target.value })
             }
             placeholder="예: 주식회사 더블유솔루션"
+            disabled={readOnly}
           />
         </Field>
 
@@ -115,6 +117,7 @@ export default function ProfileBox({
               setProfile({ ...profile, representativeName: event.target.value })
             }
             placeholder="예: 연규억, 조원형"
+            disabled={readOnly}
           />
         </Field>
 
@@ -129,6 +132,7 @@ export default function ProfileBox({
               })
             }
             placeholder="000-00-00000"
+            disabled={readOnly}
           />
         </Field>
 
@@ -139,6 +143,7 @@ export default function ProfileBox({
               setProfile({ ...profile, contact: event.target.value })
             }
             placeholder="010-0000-0000"
+            disabled={readOnly}
           />
         </Field>
 
@@ -150,6 +155,7 @@ export default function ProfileBox({
               setProfile({ ...profile, businessEmail: event.target.value })
             }
             placeholder="선택 입력"
+            disabled={readOnly}
           />
         </Field>
 
@@ -160,6 +166,7 @@ export default function ProfileBox({
               setProfile({ ...profile, businessAddress: event.target.value })
             }
             placeholder="선택 입력"
+            disabled={readOnly}
           />
         </Field>
 
@@ -175,7 +182,7 @@ export default function ProfileBox({
             </div>
           )}
 
-          <label className="photo-upload">
+          {!readOnly && <label className="photo-upload">
             직인 변경
             <input
               type="file"
@@ -184,12 +191,12 @@ export default function ProfileBox({
                 selectStamp(event.target.files?.[0] || null)
               }
             />
-          </label>
+          </label>}
 
-          {stampFile && <small>{stampFile.name} 선택됨</small>}
+          {!readOnly && stampFile && <small>{stampFile.name} 선택됨</small>}
         </div>
 
-        <div className="document-business-manager">
+        {!readOnly && <div className="document-business-manager">
           <div className="business-section-label">
             <strong>상호 관리</strong>
             <span>
@@ -320,16 +327,16 @@ export default function ProfileBox({
               </button>
             </div>
           )}
-        </div>
+        </div>}
 
-        <button
+        {!readOnly && <button
           type="button"
           className="primary"
           onClick={onSave}
           disabled={saving}
         >
-          {saving ? "저장 중..." : "업체정보 저장"}
-        </button>
+          {saving ? "저장 중..." : "본사정보 저장"}
+        </button>}
       </div>
     </details>
   );

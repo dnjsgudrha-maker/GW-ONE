@@ -631,7 +631,7 @@ const restoreDraft = () => {
 
       // 최고관리자가 본인 업체정보를 저장하면 모든 기사·대표 프로필에
       // 문서 발행용 본사 업체정보를 함께 저장합니다.
-      if (isAdmin) {
+      if (isAdmin || profile.role === "최고관리자") {
         const headOfficeBusiness = {
           id: "head-office",
           businessName: COMPANY.businessName,
@@ -1485,6 +1485,7 @@ const restoreDraft = () => {
             jobs={currentRole === "기사" ? jobs : allJobs}
             profiles={allProfiles}
             currentRole={currentRole}
+            currentUserUid={user.uid}
             onOpenJob={setSelectedJob}
             onCreateJob={openNewJobForm}
           />
@@ -1610,7 +1611,7 @@ const restoreDraft = () => {
 
         {view === "profile" && (
           <ProfilePage
-            profile={profile}
+            profile={documentProfile}
             setProfile={setProfile}
             stampFile={stampFile}
             setStampFile={setStampFile}
