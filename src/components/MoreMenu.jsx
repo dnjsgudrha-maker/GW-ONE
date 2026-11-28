@@ -52,7 +52,7 @@ export default function MoreMenu({
 
         <button onClick={onOpenProfile}>
           <span>⚙</span>
-          <strong>{canManageUsers ? "본사정보 관리" : "내 업체정보"}</strong>
+          <strong>내 업체정보</strong>
           <small>{canManageUsers ? "상호·사업자번호·직인" : "상호·대표자·직인"}</small>
         </button>
 
@@ -108,8 +108,8 @@ export default function MoreMenu({
       </div>
 
       <div className="version-box">
-        <strong>GW ONE v6.4.1</strong>
-        <span>본사정보·문자 URL 통합 버전</span>
+        <strong>GW ONE v6.6</strong>
+        <span>복수 작업·계정별 문서정보</span>
       </div>
     </section>
   );

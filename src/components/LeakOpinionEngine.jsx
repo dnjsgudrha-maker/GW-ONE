@@ -27,7 +27,8 @@ export default function LeakOpinionEngine({
   leakData,
   setLeakData,
   job,
-  setJob
+  setJob,
+  hideApply = false
 }) {
   const toggle = (key, item) => {
     const selected = leakData[key] || [];
@@ -134,7 +135,7 @@ export default function LeakOpinionEngine({
 
 
 
-      <button
+      {!hideApply && <button
         type="button"
         className="apply-leak-work-button"
         onClick={() => {
@@ -150,7 +151,7 @@ export default function LeakOpinionEngine({
         }}
       >
         작업내용에 반영
-      </button>
+      </button>}
       <div className="leak-opinion-preview">
         <div>
           <strong>자동 생성 소견서</strong>

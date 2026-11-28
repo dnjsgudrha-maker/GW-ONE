@@ -1,3 +1,4 @@
+import { getJobTypes, jobTypeText } from "./jobTypes";
 function normalize(value) {
   return String(value || "").trim().toLowerCase();
 }
@@ -32,7 +33,7 @@ export function filterJobs(jobs, filters = {}) {
       return false;
     }
 
-    if (jobType !== "전체" && job.jobType !== jobType) return false;
+    if (jobType !== "전체" && !getJobTypes(job).includes(jobType)) return false;
 
     if (payment !== "전체") {
       const breakdown = job.paymentBreakdown || {};
@@ -58,7 +59,7 @@ export function filterJobs(jobs, filters = {}) {
       job.workDate,
       job.phone,
       job.address,
-      job.jobType,
+      jobTypeText(job),
       job.worker,
       job.workContent,
       job.result,
@@ -105,7 +106,7 @@ export function downloadJobsCsv(jobs, filename = "GW_ONE_작업목록.csv") {
     rows.push([
       job.workDate || "",
       job.worker || job.ownerEmail || "",
-      job.jobType || "",
+      jobTypeText(job),
       job.address || "",
       job.phone || "",
       job.chargeAmount || 0,

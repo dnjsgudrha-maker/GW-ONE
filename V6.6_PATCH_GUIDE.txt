@@ -1,0 +1,31 @@
+GW ONE V6.6 패치 적용 안내
+기준: 사용자가 제공한 GW-ONE-main.zip (commit 3e91ce051e1ebe16b5c2ae3e4e3f37ceae230ae3, package.json v6.5.0)
+
+[수정사항]
+- 작업종류 복수 선택 및 선택 해제. 신규 입력은 초기 선택 없음.
+- 선택한 종류별 기존 템플릿 표시, 누수 소견서와 일반 템플릿 함께 사용.
+- 선택한 문구 통합, 동일 항목/문장 중복 방지, 직접 작성한 내용 유지.
+- 작업일지에 jobTypes 배열과 기존 jobType 문자열(쉼표로 연결)을 함께 저장. 과거 단일 선택 데이터 읽기, 검색/필터/CSV 호환.
+- 영수증에는 선택한 작업종류 전체만 표시. 작업 상세내용은 기존과 같이 제외.
+- 신규 작업 작성 시 로그인한 계정에 등록된 상호, 사업자번호, 대표자, 직인 등 발행 정보를 저장. 관리자 대리 신규 등록 역시 로그인한 작성자 계정 기준.
+- 과거 작업은 저장 당시 발행 정보를 유지. 새 작업에 다른 계정/본사 기본 직인을 대입하지 않음. 미등록 직인은 미표시.
+- 이전 버전이 자동으로 입력한 기본 직인과 같은 이미지인 경우, 내 업체정보에서 본인 직인을 다시 등록하면 사용 가능.
+- 기존 정산, 수수료 계산, Firebase Rules, 홈페이지 및 Vite 설정 변경 없음.
+
+[적용 방법]
+1. GitHub Desktop에서 GW-ONE 저장소 선택, Fetch origin/Pull origin으로 main 최신 상태 확인.
+2. Repository > Show in Explorer로 실제 로컬 저장소 폴더 열고 백업.
+3. ZIP을 풀어 src 폴더, .github 폴더, package.json, package-lock.json을 저장소 루트에 덮어쓰기. 삭제할 기존 파일 없음. .github/workflows/deploy.yml도 반드시 적용.
+4. GitHub Desktop에서 Changes 확인, Summary에 GW ONE V6.6 입력, Commit to main, Push origin.
+5. GitHub 웹의 Actions 탭에서 Build and deploy GW ONE to GitHub Pages 실행이 초록색 체크로 끝났는지 확인. Actions가 npm ci 및 npm run build를 수행해 site를 새로 생성한 뒤 배포함.
+6. 앱을 새로고침/재실행하고 더보기의 V6.6 표시 확인. 계정 2개로 각각 신규 작업과 영수증 확인.
+
+[빌드/배포 참고]
+- 이번 실행 환경에서 npm registry DNS 연결 불가로 빌드/실제 Firebase 연동 테스트를 하지 못함. 따라서 이 ZIP에는 새로운 빌드 산출물 site 폴더가 없음.
+- 이를 해결하려고 기존 GitHub Pages workflow에 Node.js 22, npm ci, npm run build 단계를 추가. 기존 main push와 Pages 배포 방식은 유지. Actions에서 생성한 site는 Pages에 올라가며 저장소의 기존 site 폴더 자체는 자동 커밋되지 않음.
+- 기존 사전 빌드 배포 방식을 계속 사용하려면 원래 deploy.yml을 유지하고 로컬에서 npm ci 및 npm run build를 성공시킨 뒤 새 site 폴더를 커밋해야 함. 두 방법 중 하나 사용.
+- 자동 배포는 아직 실행되지 않았음. Actions 실패 시 로그를 확인하고 기존 배포본을 임의로 지우지 말 것.
+
+[검증]
+50개 JS/JSX 소스 문법 검사 통과, 상대경로 import 존재 확인, 핵심 순수 함수 테스트 17/17 통과.
+Firestore Rules/Vite 설정은 원본과 바이트 단위로 동일. 브라우저 UI, PDF 출력, PWA, 실제 Firebase 계정별 저장 및 GitHub Actions 빌드 테스트는 미실시.

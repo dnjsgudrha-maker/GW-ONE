@@ -1,0 +1,41 @@
+V6.6 검증 결과 (로컬 정적/단위 테스트)
+소스 문법: 50/50 통과 (TypeScript transpileModule 구문 검사)
+상대경로 import 존재 확인: 통과
+단위 테스트: 17/17 통과 (Node.js)
+- 과거 단일 선택 데이터
+- 복수 선택 및 해제
+- 빈 선택 유지
+- 과거 복수 문자열
+- 통합 템플릿 중복 제거
+- 누수 + 일반 템플릿
+- 선택하지 않은 누수 내용의 자동 생성 방지
+- 수동 입력 보존 및 반복 적용
+- 복수 필터 및 과거 검색
+- 개인 계정 발행정보
+- 기본 직인 대체 금지
+- 과거 발행자 보존
+- 신규 작업 초기 미선택
+- 명시적으로 등록한 기본 이미지 직인 처리
+- 다른 계정 직인 미상속
+- 영수증 원래 발행자 보존
+- 해제 템플릿 생성 제외
+실제 npm 빌드 및 브라우저/Firebase/Pages 테스트: 미실시 (npm DNS 연결 실패)
+변경 파일: 18개
+.github/workflows/deploy.yml
+package.json
+package-lock.json
+src/App.jsx
+src/components/DocumentModal.jsx
+src/components/JobForm.jsx
+src/components/JobModal.jsx
+src/components/LeakOpinionEngine.jsx
+src/components/MoreMenu.jsx
+src/components/ProfileBox.jsx
+src/components/ProfilePage.jsx
+src/components/WorkTemplateEngine.jsx
+src/constants.js
+src/styles.css
+src/utils/businesses.js
+src/utils/jobTools.js
+src/utils/jobTypes.js
+src/utils/multiTemplates.js

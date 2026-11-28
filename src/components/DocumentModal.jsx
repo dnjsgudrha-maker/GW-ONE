@@ -3,6 +3,7 @@ import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import { formatWon } from "../utils/formatters";
 import { resolveFinancials } from "../utils/settlement";
+import { jobTypeText } from "../utils/jobTypes";
 
 function InfoRow({ label, value }) {
   return (
@@ -18,7 +19,7 @@ function DocumentHeader({ title, job }) {
     <>
       <div className="doc-title">{title}</div>
       <div className="doc-subtitle">
-        <span>{job.businessName || "(주)지더블유솔루션"}</span>
+        <span>{job.businessName || "업체정보 미등록"}</span>
         <span>대표자 {job.representativeName || "-"}</span>
         <span>사업자등록번호 {job.businessNumber || "-"}</span>
         <span>담당기사 {job.worker || "-"}</span>
@@ -88,7 +89,7 @@ function WorkReport({ job }) {
         <InfoRow label="방문시간" value={job.visitTime || "-"} />
         <InfoRow label="현장주소" value={job.address} />
         <InfoRow label="연락처" value={job.phone} />
-        <InfoRow label="작업종류" value={job.jobType} />
+        <InfoRow label="작업종류" value={jobTypeText(job)} />
         <InfoRow label="담당기사" value={job.worker} />
         <InfoRow
           label="사용장비"
@@ -149,7 +150,7 @@ function Opinion({ job }) {
         <p className="opinion-prewrap">
           {job.leakOpinion ||
             `${job.address || "해당 현장"}에 방문하여 ${
-              job.jobType || "설비 관련"
+              jobTypeText(job) || "설비 관련"
             } 점검을 진행했습니다.\n\n${
               job.workContent || "현장 상태를 확인하고 필요한 조치를 진행했습니다."
             }\n\n작업 후 확인 결과 ${
@@ -179,7 +180,7 @@ function Receipt({ job }) {
       <section className="doc-section">
         <InfoRow label="발행일" value={job.workDate} />
         <InfoRow label="현장주소" value={job.address} />
-        <InfoRow label="작업내용" value={job.jobType} />
+        <InfoRow label="작업종류" value={jobTypeText(job)} />
         <InfoRow label="결제방식" value={job.paymentMethod} />
       </section>
 
@@ -203,18 +204,14 @@ function DocumentFooter({ job }) {
   return (
     <footer className="doc-footer">
       <div>
-        <strong>{job.businessName || "(주)지더블유솔루션"}</strong>
+        <strong>{job.businessName || "업체정보 미등록"}</strong>
         <span>대표자 {job.representativeName || "-"}</span>
         <span>사업자등록번호 {job.businessNumber || "-"}</span>
         <span>담당기사 {job.worker || "-"}</span>
       </div>
-      <div className="doc-stamp">
-        {job.stampDataUrl || job.stampUrl ? (
-          <img src={job.stampDataUrl || job.stampUrl} alt="직인" />
-        ) : (
-          <span>직인</span>
-        )}
-      </div>
+      {(job.stampDataUrl || job.stampUrl) && <div className="doc-stamp">
+        <img src={job.stampDataUrl || job.stampUrl} alt="직인" />
+      </div>}
     </footer>
   );
 }

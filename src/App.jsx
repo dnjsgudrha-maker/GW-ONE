@@ -39,7 +39,8 @@ import {
   imageFileToDataUrl,
   isValidBusinessNumber
 } from "./utils/businessProfile";
-import { resolveDocumentBusiness } from "./utils/businesses";
+import { accountStamp, documentBusinessForJob, withSavedDocumentBusiness } from "./utils/businesses";
+import { getJobTypes, jobTypeText } from "./utils/jobTypes";
 import { COMPANY } from "./config/company";
 import {
   existingPhotoItem,
@@ -75,11 +76,13 @@ function App() {
   const [view, setView] = useState("dashboard");
   const [jobs, setJobs] = useState([]);
   const [profile, setProfile] = useState(initialProfile);
+  const [registeredProfile, setRegisteredProfile] = useState(initialProfile);
   const [companyHeadOffice, setCompanyHeadOffice] = useState(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [stampFile, setStampFile] = useState(null);
   const [profileSaving, setProfileSaving] = useState(false);
   const [form, setForm] = useState(createInitialForm());
+  const [formSession, setFormSession] = useState(0);
   const [leakData, setLeakData] = useState(createInitialLeakData());
   const [beforePhotos, setBeforePhotos] = useState([]);
   const [duringPhotos, setDuringPhotos] = useState([]);
@@ -110,11 +113,6 @@ function App() {
   const notificationListenerReady = useRef(false);
   const jobAlertTimer = useRef(null);
 
-  const documentProfile = useMemo(() => (
-    companyHeadOffice
-      ? { ...profile, headOfficeBusiness: companyHeadOffice }
-      : profile
-  ), [profile, companyHeadOffice]);
 
   useEffect(() => {
     if (!user || !db) {
@@ -155,6 +153,13 @@ function App() {
     if (!firebaseReady) return;
 
     return onAuthStateChanged(auth, (nextUser) => {
+      setStampFile(current => {
+        if (current?.previewUrl) URL.revokeObjectURL(current.previewUrl);
+        return null;
+      });
+      setSelectedJob(null);
+      setDocumentType(null);
+      setEditingJob(null);
       setUser(nextUser);
       setAuthLoading(false);
     });
@@ -173,22 +178,27 @@ function App() {
   useEffect(() => {
     if (!user || !db) {
       setProfile(initialProfile);
+      setRegisteredProfile(initialProfile);
       setProfileLoaded(false);
       return;
     }
 
+    setProfileLoaded(false);
     const profileRef = doc(db, "profiles", user.uid);
 
     const unsubscribe = onSnapshot(
       profileRef,
       async (snapshot) => {
         if (snapshot.exists()) {
-          setProfile({
+          const loadedProfile = {
             ...initialProfile,
             approved: true,
             disabled: false,
-            ...snapshot.data()
-          });
+            ...snapshot.data(),
+            uid: user.uid
+          };
+          setProfile(loadedProfile);
+          setRegisteredProfile(loadedProfile);
         } else {
           const normalizedEmail = String(user.email || "").toLowerCase();
           let pendingData = null;
@@ -230,6 +240,7 @@ function App() {
 
           await setDoc(profileRef, newProfile);
           setProfile(newProfile);
+          setRegisteredProfile(newProfile);
 
           if (pendingWorkerId) {
             try {
@@ -506,6 +517,7 @@ const restoreDraft = () => {
       if (!draft?.form?.address && !draft?.form?.workContent) return false;
       setForm({ ...createInitialForm(), ...draft.form });
       setLeakData({ ...createInitialLeakData(), ...(draft.leakData || {}) });
+      setFormSession(current => current + 1);
       setView("form");
       setNotice("작성 중이던 내용을 불러왔습니다.");
       return true;
@@ -528,7 +540,7 @@ const restoreDraft = () => {
         job.workDate,
         job.phone,
         job.address,
-        job.jobType,
+        jobTypeText(job),
         job.worker,
         job.workContent,
         job.result,
@@ -591,6 +603,10 @@ const restoreDraft = () => {
   };
 
   const handleProfileSave = async () => {
+    if (!user || registeredProfile.uid !== user.uid || profile.uid !== user.uid) {
+      setNotice("계정 정보를 불러온 뒤 다시 저장해 주세요.");
+      return;
+    }
     if (!profile.businessName.trim() || !profile.representativeName.trim()) {
       setNotice("상호명과 대표자명은 꼭 입력해 주세요.");
       return;
@@ -605,10 +621,7 @@ const restoreDraft = () => {
     setNotice("");
 
     try {
-      let stampDataUrl =
-        profile.stampDataUrl ||
-        profile.stampUrl ||
-        DEFAULT_STAMP_DATA_URL;
+      let stampDataUrl = accountStamp(profile);
 
       if (stampFile?.file) {
         stampDataUrl = await imageFileToDataUrl(stampFile.file);
@@ -618,6 +631,7 @@ const restoreDraft = () => {
         ...profile,
         stampDataUrl,
         stampUrl: "",
+        stampRegistered: Boolean(stampFile?.file || (stampDataUrl && profile.stampRegistered)),
         uid: user.uid,
         email: user.email || "",
         updatedAt: serverTimestamp()
@@ -669,6 +683,7 @@ const restoreDraft = () => {
       }
 
       setProfile(savedProfile);
+      setRegisteredProfile(savedProfile);
 
       if (stampFile?.previewUrl) {
         URL.revokeObjectURL(stampFile.previewUrl);
@@ -705,6 +720,7 @@ const restoreDraft = () => {
     setDuringPhotos([]);
     setAfterPhotos([]);
     setVideos([]);
+    setFormSession(current => current + 1);
     setView("form");
     setNotice("");
   };
@@ -715,11 +731,12 @@ const restoreDraft = () => {
       ...createInitialForm(),
       phone: job.phone || "",
       address: job.address || "",
-      jobType: job.jobType || "누수탐지",
+      jobTypes: getJobTypes(job),
+      jobType: jobTypeText(job),
       worker: job.worker || "",
       assignedWorkerUid: job.ownerUid || job.assignedWorkerUid || "",
       assignedWorkerEmail: job.ownerEmail || job.assignedWorkerEmail || "",
-      issuerBusinessId: "head-office",
+      issuerBusinessId: "own",
       issuerBusinessSnapshot: null,
       workContent: job.workContent || "",
       result: job.result || "",
@@ -766,6 +783,7 @@ const restoreDraft = () => {
     setDuringPhotos([]);
     setAfterPhotos([]);
     setSelectedJob(null);
+    setFormSession(current => current + 1);
     setView("form");
     setNotice("이전 작업을 복사했습니다. 날짜와 금액을 확인해 주세요.");
   };
@@ -777,12 +795,13 @@ const restoreDraft = () => {
       visitTime: job.visitTime || "",
       phone: job.phone || "",
       address: job.address || "",
-      jobType: job.jobType || "누수탐지",
+      jobTypes: getJobTypes(job),
+      jobType: jobTypeText(job),
       worker: job.worker || "",
       assignedWorkerUid: job.ownerUid || job.assignedWorkerUid || "",
       assignedWorkerEmail: job.ownerEmail || job.assignedWorkerEmail || "",
-      issuerBusinessId: "head-office",
-      issuerBusinessSnapshot: null,
+      issuerBusinessId: job.issuerBusinessId || "own",
+      issuerBusinessSnapshot: job.issuerBusinessSnapshot || null,
       workContent: job.workContent || "",
       result: job.result || "",
       asPeriod: job.asPeriod || "1년",
@@ -843,6 +862,7 @@ const restoreDraft = () => {
       )
     );
     setSelectedJob(null);
+    setFormSession(current => current + 1);
     setView("form");
     setNotice("작업일지를 수정 중입니다.");
   };
@@ -861,8 +881,14 @@ const restoreDraft = () => {
   const handleSave = async (event) => {
     event?.preventDefault?.();
 
-    // 기사 계정은 개인 업체정보가 비어 있어도 작업을 저장할 수 있습니다.
-    // 회사 기본 업체명은 저장 시 자동 적용합니다.
+    if (registeredProfile.uid !== user.uid) {
+      setNotice("계정 정보를 불러온 뒤 다시 저장해 주세요.");
+      return false;
+    }
+    if (!getJobTypes(form).length) {
+      setNotice("작업종류를 하나 이상 선택해 주세요.");
+      return false;
+    }
     if (!form.address.trim() || !form.workContent.trim()) {
       setNotice("현장 주소와 작업내용은 꼭 입력해 주세요.");
       return false;
@@ -934,12 +960,8 @@ const restoreDraft = () => {
         user.email ||
         "작성자";
 
-      const selectedBusiness = resolveDocumentBusiness(
-        documentProfile,
-        "head-office",
-        null,
-        allProfiles,
-        true
+      const selectedBusiness = documentBusinessForJob(
+        registeredProfile.uid === user.uid ? registeredProfile : {}, editingJob
       );
 
       const dailySequence = editingJob?.dailySequence || (() => {
@@ -957,11 +979,13 @@ const restoreDraft = () => {
 
       const commonData = {
         ...form,
+        jobTypes: getJobTypes(form),
+        jobType: jobTypeText(form),
         worker: assignedWorkerName,
         assignedWorkerUid: assignedOwnerUid,
         assignedWorkerEmail: assignedOwnerEmail,
         dailySequence,
-        issuerBusinessId: "head-office",
+        issuerBusinessId: selectedBusiness.id,
         issuerBusinessSnapshot: selectedBusiness,
         chargeAmount,
         baseChargeAmount,
@@ -984,8 +1008,7 @@ const restoreDraft = () => {
         paymentBreakdown,
         paymentTotal,
         paymentDifference: chargeAmount - paymentTotal,
-        businessName:
-          "(주)지더블유솔루션",
+        businessName: selectedBusiness.businessName?.trim() || "",
         representativeName:
           selectedBusiness.representativeName?.trim() || "",
         registrantName,
@@ -993,13 +1016,11 @@ const restoreDraft = () => {
         businessContact: selectedBusiness.contact?.trim() || "",
         businessEmail: selectedBusiness.businessEmail?.trim() || "",
         businessAddress: selectedBusiness.businessAddress?.trim() || "",
-        stampDataUrl:
-          selectedBusiness.stampDataUrl ||
-          DEFAULT_STAMP_DATA_URL,
+        stampDataUrl: selectedBusiness.stampDataUrl || "",
         stampUrl: "",
-        leakData: form.jobType === "누수탐지" ? leakData : null,
+        leakData: getJobTypes(form).includes("누수탐지") ? leakData : null,
         leakOpinion:
-          form.jobType === "누수탐지" ? leakData.opinionText || "" : "",
+          getJobTypes(form).includes("누수탐지") ? leakData.opinionText || "" : "",
         ownerUid: assignedOwnerUid,
         ownerEmail: assignedOwnerEmail,
         createdByUid: editingJob?.createdByUid || user.uid,
@@ -1073,7 +1094,7 @@ const restoreDraft = () => {
               profile.representativeName ||
               user.displayName ||
               "작업자",
-            jobType: form.jobType || "작업",
+            jobType: jobTypeText(form) || "작업",
             address: form.address || "",
             chargeAmount,
             createdAt: serverTimestamp()
@@ -1513,7 +1534,9 @@ const restoreDraft = () => {
 
         {view === "form" && (
           <JobForm
-            profile={documentProfile}
+            key={formSession}
+            issuerBusiness={documentBusinessForJob(registeredProfile.uid === user.uid ? registeredProfile : {}, editingJob)}
+            profile={profile}
             allProfiles={allProfiles}
             setProfile={setProfile}
             stampFile={stampFile}
@@ -1611,7 +1634,7 @@ const restoreDraft = () => {
 
         {view === "profile" && (
           <ProfilePage
-            profile={documentProfile}
+            profile={profile}
             setProfile={setProfile}
             stampFile={stampFile}
             setStampFile={setStampFile}
@@ -1658,27 +1681,7 @@ const restoreDraft = () => {
 
       {selectedJob && (
         <JobModal
-          job={{
-            ...selectedJob,
-            ...(() => {
-              const hq = resolveDocumentBusiness(
-                documentProfile,
-                "head-office",
-                null,
-                allProfiles,
-                true
-              );
-              return {
-                businessName: hq.businessName || "(주)지더블유솔루션",
-                representativeName: hq.representativeName || "",
-                businessNumber: hq.businessNumber || "",
-                businessContact: hq.contact || "1670-1404",
-                businessEmail: hq.businessEmail || "",
-                businessAddress: hq.businessAddress || "",
-                stampDataUrl: hq.stampDataUrl || selectedJob.stampDataUrl
-              };
-            })()
-          }}
+          job={withSavedDocumentBusiness(selectedJob)}
           onClose={() => setSelectedJob(null)}
           onDelete={() => handleDelete(selectedJob)}
           canDelete={
@@ -1718,27 +1721,7 @@ const restoreDraft = () => {
       {selectedJob && documentType && (
         <DocumentModal
           type={documentType}
-          job={{
-            ...selectedJob,
-            ...(() => {
-              const hq = resolveDocumentBusiness(
-                documentProfile,
-                "head-office",
-                null,
-                allProfiles,
-                true
-              );
-              return {
-                businessName: hq.businessName,
-                representativeName: hq.representativeName,
-                businessNumber: hq.businessNumber,
-                businessContact: hq.contact,
-                businessEmail: hq.businessEmail,
-                businessAddress: hq.businessAddress,
-                stampDataUrl: hq.stampDataUrl || selectedJob.stampDataUrl
-              };
-            })()
-          }}
+          job={withSavedDocumentBusiness(selectedJob)}
           onClose={() => setDocumentType(null)}
         />
       )}

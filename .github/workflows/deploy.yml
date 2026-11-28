@@ -1,4 +1,4 @@
-name: Deploy prebuilt GW ONE to GitHub Pages
+name: Build and deploy GW ONE to GitHub Pages
 
 on:
   push:
@@ -25,10 +25,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build GW ONE
+        run: npm run build
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload prebuilt site
+      - name: Upload built site
         uses: actions/upload-pages-artifact@v3
         with:
           path: site

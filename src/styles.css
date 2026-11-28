@@ -4290,3 +4290,7 @@ button { cursor: pointer; }
   .home-sales-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-sales-grid strong { font-size: 17px; }
 }
+
+/* Multiple job types: wrap text within existing receipt and list layout. */
+.doc-row strong { min-width: 0; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+.badge { white-space: normal; overflow-wrap: anywhere; }

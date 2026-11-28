@@ -50,7 +50,7 @@ export const createInitialForm = () => ({
   visitTime: new Date().toTimeString().slice(0, 5),
   phone: "",
   address: "",
-  jobType: "누수탐지",
+  jobType: "",
   worker: "",
   assignedWorkerUid: "",
   assignedWorkerEmail: "",

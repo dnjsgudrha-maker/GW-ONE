@@ -9,7 +9,7 @@ import ProfileBox from "./ProfileBox";
 import LeakOpinionEngine from "./LeakOpinionEngine";
 import WorkTemplateEngine from "./WorkTemplateEngine";
 import { formatWon, normalizePhone } from "../utils/formatters";
-import { headOfficeBusinessFromProfile } from "../utils/businesses";
+import { getJobTypes, jobTypeText, toggleJobType } from "../utils/jobTypes";
 
 function StepButton({ number, label, active, done, onClick }) {
   return (
@@ -31,6 +31,7 @@ function StepButton({ number, label, active, done, onClick }) {
 }
 
 export default function JobForm({
+  issuerBusiness,
   profile,
   allProfiles,
   setProfile,
@@ -71,7 +72,9 @@ export default function JobForm({
   const [saveConfirmOpen, setSaveConfirmOpen] = useState(false);
   const [saveError, setSaveError] = useState("");
   const canAssignWorker = currentRole === "최고관리자";
-  const headOfficeBusiness = headOfficeBusinessFromProfile(profile, allProfiles);
+  const selectedJobTypes = getJobTypes(form);
+  const [templateSelections, setTemplateSelections] = useState({});
+  const [appliedTemplate, setAppliedTemplate] = useState({work: "", result: ""});
   const workerOptions = (allProfiles || [])
     .filter(
       (item) =>
@@ -107,6 +110,10 @@ export default function JobForm({
   };
 
   const goNext = () => {
+    if (step === 1 && !selectedJobTypes.length) {
+      onNotice("작업종류를 하나 이상 선택해 주세요.");
+      return;
+    }
     if (step === 1 && !String(form.address || "").trim()) {
       onNotice("현장 주소를 입력해 주세요.");
       return;
@@ -141,6 +148,11 @@ export default function JobForm({
   );
 
   const requestSave = () => {
+    if (!selectedJobTypes.length) {
+      onNotice("작업종류를 하나 이상 선택해 주세요.");
+      setStep(1);
+      return;
+    }
     if (!String(form.address || "").trim()) {
       onNotice("현장 주소를 입력해 주세요.");
       setStep(1);
@@ -297,9 +309,13 @@ export default function JobForm({
                       type="button"
                       key={type}
                       className={
-                        form.jobType === type ? "choice active" : "choice"
+                        selectedJobTypes.includes(type) ? "choice active" : "choice"
                       }
-                      onClick={() => setForm({ ...form, jobType: type })}
+                      aria-pressed={selectedJobTypes.includes(type)}
+                      onClick={() => {
+                        setForm(current => toggleJobType(current, type));
+                        if (selectedJobTypes.includes(type)) setTemplateSelections(current => ({...current, [type]: []}));
+                      }}
                     >
                       {type}
                     </button>
@@ -336,19 +352,19 @@ export default function JobForm({
                 <div>
                   <span>문서 상호</span>
                   <strong>
-                    {headOfficeBusiness.businessName || "본사 업체정보 미등록"}
+                    {issuerBusiness.businessName || "업체정보 미등록"}
                   </strong>
                 </div>
                 <div>
                   <span>사업자등록번호</span>
                   <strong>
-                    {headOfficeBusiness.businessNumber || "미입력"}
+                    {issuerBusiness.businessNumber || "미입력"}
                   </strong>
                 </div>
                 <div>
                   <span>대표자</span>
                   <strong>
-                    {headOfficeBusiness.representativeName || "미입력"}
+                    {issuerBusiness.representativeName || "미입력"}
                   </strong>
                 </div>
               </div>
@@ -437,20 +453,24 @@ export default function JobForm({
               </div>
             </div>
 
-            {form.jobType === "누수탐지" ? (
+            {selectedJobTypes.includes("누수탐지") && (
               <LeakOpinionEngine
                 leakData={leakData}
                 setLeakData={setLeakData}
                 job={form}
                 setJob={setForm}
-              />
-            ) : (
-              <WorkTemplateEngine
-                jobType={form.jobType}
-                form={form}
-                setForm={setForm}
+                hideApply
               />
             )}
+            <WorkTemplateEngine
+              jobTypes={selectedJobTypes}
+              leakData={leakData}
+              setForm={setForm}
+              selections={templateSelections}
+              setSelections={setTemplateSelections}
+              applied={appliedTemplate}
+              setApplied={setAppliedTemplate}
+            />
 
             <div className="form-section">
               <Field label="작업내용" required>
@@ -650,17 +670,17 @@ export default function JobForm({
               </div>
               <div>
                 <span>작업</span>
-                <strong>{form.jobType}</strong>
+                <strong>{jobTypeText(form)}</strong>
               </div>
               <div>
                 <span>문서 상호</span>
                 <strong>
-                  {headOfficeBusiness?.businessName || "업체정보 미등록"}
+                  {issuerBusiness?.businessName || "업체정보 미등록"}
                 </strong>
               </div>
               <div>
                 <span>사업자번호</span>
-                <strong>{headOfficeBusiness?.businessNumber || "미입력"}</strong>
+                <strong>{issuerBusiness?.businessNumber || "미입력"}</strong>
               </div>
               <div>
                 <span>작업금액</span>
@@ -773,7 +793,7 @@ export default function JobForm({
                 </div>
                 <div>
                   <span>작업</span>
-                  <strong>{form.jobType || "-"}</strong>
+                  <strong>{jobTypeText(form) || "-"}</strong>
                 </div>
                 <div>
                   <span>작업자</span>
@@ -782,12 +802,12 @@ export default function JobForm({
                 <div>
                   <span>문서 상호</span>
                   <strong>
-                    {headOfficeBusiness?.businessName || "업체정보 미등록"}
+                    {issuerBusiness?.businessName || "업체정보 미등록"}
                   </strong>
                 </div>
                 <div>
                   <span>사업자번호</span>
-                  <strong>{headOfficeBusiness?.businessNumber || "미입력"}</strong>
+                  <strong>{issuerBusiness?.businessNumber || "미입력"}</strong>
                 </div>
                 <div>
                   <span>청구금액</span>

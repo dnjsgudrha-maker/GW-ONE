@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Field } from "./Common";
 import {
-  DEFAULT_STAMP_DATA_URL,
   formatBusinessNumber
 } from "../utils/businessProfile";
+import { accountStamp } from "../utils/businesses";
 
 const EMPTY_DOCUMENT_BUSINESS = {
   businessName: "",
@@ -31,9 +31,7 @@ export default function ProfileBox({
 
   const stampPreview =
     stampFile?.previewUrl ||
-    profile.stampDataUrl ||
-    profile.stampUrl ||
-    DEFAULT_STAMP_DATA_URL;
+    accountStamp(profile);
 
   const documentBusinesses = Array.isArray(profile.documentBusinesses)
     ? profile.documentBusinesses
@@ -200,8 +198,7 @@ export default function ProfileBox({
           <div className="business-section-label">
             <strong>상호 관리</strong>
             <span>
-              필요한 상호를 계속 추가할 수 있습니다. 작업 작성 시 선택하면
-              사업자번호·대표자·직인이 자동으로 적용됩니다.
+              기존 등록 상호는 이 목록에서 관리할 수 있습니다. V6.6 신규 문서는 위의 내 사업자 정보로 발행됩니다.
             </span>
           </div>
 
@@ -335,7 +332,7 @@ export default function ProfileBox({
           onClick={onSave}
           disabled={saving}
         >
-          {saving ? "저장 중..." : "본사정보 저장"}
+          {saving ? "저장 중..." : "업체정보 저장"}
         </button>}
       </div>
     </details>
