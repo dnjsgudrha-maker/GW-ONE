@@ -390,8 +390,8 @@ export default function JobForm({
                   />
                 </Field>
 
-                <Field label="실제 작업자">
-                  {canAssignWorker && !editingJob ? (
+                {canAssignWorker && !editingJob && (
+                  <Field label="작업 배정 계정">
                     <select
                       value={form.assignedWorkerUid || ""}
                       onChange={(event) => {
@@ -421,23 +421,11 @@ export default function JobForm({
                         </option>
                       ))}
                     </select>
-                  ) : (
-                    <input
-                      value={form.worker}
-                      readOnly={currentRole !== "최고관리자" || Boolean(editingJob)}
-                      onChange={(event) =>
-                        setForm({ ...form, worker: event.target.value })
-                      }
-                      placeholder="자동 입력"
-                    />
-                  )}
-
-                  {canAssignWorker && !editingJob && (
                     <small className="worker-assignment-guide">
-                      기사를 선택하면 해당 기사 작업목록에 저장됩니다.
+                      선택한 계정의 작업목록에 저장됩니다.
                     </small>
-                  )}
-                </Field>
+                  </Field>
+                )}
               </div>
             </div>
           </div>
@@ -794,10 +782,6 @@ export default function JobForm({
                 <div>
                   <span>작업</span>
                   <strong>{jobTypeText(form) || "-"}</strong>
-                </div>
-                <div>
-                  <span>작업자</span>
-                  <strong>{form.worker || "-"}</strong>
                 </div>
                 <div>
                   <span>문서 상호</span>

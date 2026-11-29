@@ -323,7 +323,7 @@ export default function WorkDashboard({
                 <strong>{job.visitTime || "시간 미입력"}</strong>
                 <div>
                   <span>{job.address}</span>
-                  <small>{job.jobType} · {job.worker || "담당기사 미입력"}</small>
+                  <small>{job.jobType}</small>
                 </div>
                 <b>{formatWon(job.chargeAmount)}</b>
               </button>
@@ -409,7 +409,7 @@ export default function WorkDashboard({
                     <span className="badge">{job.jobType}</span>
                     <strong>{job.address}</strong>
                     <small>
-                      {job.workDate} {job.visitTime || ""} · {profileMap.get(job.assignedWorkerUid || job.ownerUid)?.representativeName || job.worker || job.assignedWorkerEmail || job.ownerEmail || "담당기사 미입력"}
+                      {job.workDate} {job.visitTime || ""}
                     </small>
                   </div>
                   <strong>{formatWon(job.chargeAmount)}</strong>

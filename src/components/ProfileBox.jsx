@@ -198,7 +198,7 @@ export default function ProfileBox({
           <div className="business-section-label">
             <strong>상호 관리</strong>
             <span>
-              기존 등록 상호는 이 목록에서 관리할 수 있습니다. V6.6 신규 문서는 위의 내 사업자 정보로 발행됩니다.
+              기존 등록 상호는 이 목록에서 관리할 수 있습니다. 신규 문서는 위의 내 사업자 정보로 발행됩니다.
             </span>
           </div>
 

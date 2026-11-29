@@ -7,7 +7,6 @@ export function buildJobShareText(job) {
     `주소: ${job.address || "-"}`,
     `연락처: ${job.phone || "-"}`,
     `작업종류: ${job.jobType || "-"}`,
-    `작업자: ${job.worker || "-"}`,
     `작업내용: ${job.workContent || "-"}`,
     `작업결과: ${job.result || "-"}`,
     `청구금액: ${formatWon(job.chargeAmount || 0)}`,

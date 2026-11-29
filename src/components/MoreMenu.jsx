@@ -108,7 +108,7 @@ export default function MoreMenu({
       </div>
 
       <div className="version-box">
-        <strong>GW ONE v6.6</strong>
+        <strong>GW ONE v6.7</strong>
         <span>복수 작업·계정별 문서정보</span>
       </div>
     </section>

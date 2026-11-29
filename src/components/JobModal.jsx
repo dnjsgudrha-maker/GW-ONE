@@ -79,9 +79,8 @@ export default function JobModal({
           <Detail label="상호명" value={job.businessName || "-"} />
           <Detail label="사업자등록번호" value={job.businessNumber || "-"} />
           <Detail label="업체 연락처" value={job.businessContact || "-"} />
-          <Detail label="등록자" value={job.registrantName || job.createdByName || job.worker || "-"} />
+          <Detail label="등록자" value={job.registrantName || job.createdByName || "-"} />
           <Detail label="연락처" value={job.phone || "-"} />
-          <Detail label="담당기사" value={job.worker || "-"} />
           <Detail
             label="사용장비"
             value={job.equipment?.length ? job.equipment.join(", ") : "-"}

@@ -22,7 +22,6 @@ function DocumentHeader({ title, job }) {
         <span>{job.businessName || "업체정보 미등록"}</span>
         <span>대표자 {job.representativeName || "-"}</span>
         <span>사업자등록번호 {job.businessNumber || "-"}</span>
-        <span>담당기사 {job.worker || "-"}</span>
       </div>
     </>
   );
@@ -90,7 +89,6 @@ function WorkReport({ job }) {
         <InfoRow label="현장주소" value={job.address} />
         <InfoRow label="연락처" value={job.phone} />
         <InfoRow label="작업종류" value={jobTypeText(job)} />
-        <InfoRow label="담당기사" value={job.worker} />
         <InfoRow
           label="사용장비"
           value={job.equipment?.length ? job.equipment.join(", ") : "-"}
@@ -163,7 +161,6 @@ function Opinion({ job }) {
         <InfoRow label="작성일" value={job.workDate} />
         <InfoRow label="방문시간" value={job.visitTime || "-"} />
         <InfoRow label="현장주소" value={job.address} />
-        <InfoRow label="담당기사" value={job.worker} />
       </section>
 
       <DocumentPhotos job={job} />
@@ -207,7 +204,6 @@ function DocumentFooter({ job }) {
         <strong>{job.businessName || "업체정보 미등록"}</strong>
         <span>대표자 {job.representativeName || "-"}</span>
         <span>사업자등록번호 {job.businessNumber || "-"}</span>
-        <span>담당기사 {job.worker || "-"}</span>
       </div>
       {(job.stampDataUrl || job.stampUrl) && <div className="doc-stamp">
         <img src={job.stampDataUrl || job.stampUrl} alt="직인" />
@@ -236,7 +232,7 @@ function sequenceText(value) {
 function documentFileName(job, title, extension) {
   return [
     compactDate(job.workDate),
-    safeFileName(job.worker || job.representativeName || "작업자"),
+    safeFileName(job.businessName || "업체미등록"),
     sequenceText(job.dailySequence),
     safeFileName(title)
   ].join("_") + `.${extension}`;

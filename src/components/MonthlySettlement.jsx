@@ -71,7 +71,7 @@ export default function MonthlySettlement({ jobs, onOpenJob }) {
 
     <div className="settlement-list"><h3>{selectedWorker ? `${workerGroups.find((item) => item.key === selectedWorker)?.worker || "기사"} 작업별 정산` : "전체 작업별 정산"}</h3>
       {visibleJobs.length === 0 ? <div className="empty">선택한 달의 작업이 없습니다.</div> : visibleJobs.sort((a, b) => `${b.workDate}${b.visitTime || ""}`.localeCompare(`${a.workDate}${a.visitTime || ""}`)).map((job) => <article className="settlement-job-card" key={`${job.ownerUid || ""}-${job.id}`} onClick={() => onOpenJob(job)}>
-        <div className="settlement-job-head"><div><strong>{job.workDate} · {job.jobType}</strong><span>{job.address}</span><span>담당기사 {job.worker || "미지정"}</span></div><strong>{formatWon(job.chargeAmount)}</strong></div>
+        <div className="settlement-job-head"><div><strong>{job.workDate} · {job.jobType}</strong><span>{job.address}</span></div><strong>{formatWon(job.chargeAmount)}</strong></div>
         <div className="settlement-payment-tags"><span>자재비 {formatWon(job.materialCost)}</span><span>정산기준 {formatWon(job.settlementBaseAmount)}</span>{job.settlementStatus === "completed" ? <><span>기사 {job.workerRate}% · {formatWon(job.workerAmount)}</span><span>본사 {job.officeRate}% · {formatWon(job.officeAmount)}</span></> : <span className="pending-text">정산대기</span>}</div>
       </article>)}
     </div>

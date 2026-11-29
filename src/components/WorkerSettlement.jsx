@@ -174,7 +174,6 @@ export default function WorkerSettlement({
                       {job.workDate} · {job.jobType}
                     </strong>
                     <span>{job.address}</span>
-                    <small>{job.worker || job.ownerEmail || "작업자 미입력"}</small>
                   </div>
                   <strong>{formatWon(base)}</strong>
                 </div>

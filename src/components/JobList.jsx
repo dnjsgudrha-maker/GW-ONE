@@ -201,8 +201,7 @@ export default function JobList({
 
                 <h3>{job.address}</h3>
                 <p>
-                  {job.businessName || "업체 미등록"} ·{" "}
-                  {job.worker || job.ownerEmail || "작업자 미입력"}
+                  {job.businessName || "업체 미등록"}
                 </p>
                 <p className="job-content">{job.workContent}</p>
 

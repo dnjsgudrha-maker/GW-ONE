@@ -132,7 +132,6 @@ export default function CollectionManagement({
                   <div>
                     <strong>{job.workDate} · {job.jobType}</strong>
                     <span>{job.address}</span>
-                    <small>{job.worker || "작업자 미입력"}</small>
                   </div>
                   <strong>{formatWon(job.chargeAmount)}</strong>
                 </button>
